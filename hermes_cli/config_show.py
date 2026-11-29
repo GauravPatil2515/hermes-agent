@@ -122,7 +122,15 @@ def _show_compression_section(config: dict[str, Any]) -> None:
             print(f"  Token cap:    {int(tt):,} tokens (takes lower of ratio vs absolute)")
     except (TypeError, ValueError):
         pass
-    print(f"  Target ratio: {compression.get('target_ratio', 0.20) * 100:.0f}% of threshold preserved")
+    tail_mode = compression.get('tail_mode', 'lean')
+    effective_mode = tail_mode if tail_mode in ('legacy', 'lean') else 'lean'
+    if effective_mode == 'legacy':
+        print("  Tail mode:    legacy")
+        print(f"  Target ratio: {compression.get('target_ratio', 0.20) * 100:.0f}% of threshold preserved")
+    else:
+        # Lean mode uses lean_tail_budget(), not target_ratio. Printing a
+        # resolved token budget here would be wrong without the model window.
+        print("  Tail mode:    lean (target_ratio ignored)")
     print(f"  Protect last: {compression.get('protect_last_n', 20)} messages")
     print(f"  Protect first: {compression.get('protect_first_n', 3)} non-system head messages")
     aux_comp = config.get('auxiliary', {}).get('compression', {})
